@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot - Postulados Financieros</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9c5d1, #f9e7f3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .chat-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .chat-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .status-indicator {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background-color: #4ade80;
+            border-radius: 50%;
+        }
+
+        .chat-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .quick-questions {
+            width: 250px;
+            background-color: #fef7fa;
+            border-right: 1px solid #f0d8e1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .quick-questions h3 {
+            color: #8a2c5f;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .question-btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: white;
+            border: 1px solid #f0d8e1;
+            border-radius: 10px;
+            color: #8a2c5f;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .question-btn:hover {
+            background-color: #ffe4ec;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #fef7fa;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-message {
+            background-color: #ffe4ec;
+            color: #8a2c5f;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            border-bottom-right-radius: 5px;
+            margin-left: auto;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #f0d8e1;
+            display: flex;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #f0d8e1;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            background-color: #fef7fa;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: #ff8fab;
+            box-shadow: 0 0 0 2px rgba(255, 143, 171, 0.2);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .send-button:active {
+            transform: scale(0.95);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px 16px;
+            background-color: #ffe4ec;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            width: fit-content;
+            margin-bottom: 15px;
+        }
+
+        .typing-dots {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ff6b9d;
+            margin: 0 2px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
+        /* Estilos para la barra de desplazamiento */
+        .chat-messages::-webkit-scrollbar,
+        .quick-questions::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track,
+        .quick-questions::-webkit-scrollbar-track {
+            background: #f9f0f5;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb,
+        .quick-questions::-webkit-scrollbar-thumb {
+            background: #ffb6c1;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        .quick-questions::-webkit-scrollbar-thumb:hover {
+            background: #ff8fab;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>Asistente de Postulados Financieros</h1>
+            <p>Pregúntame sobre los postulados básicos de la información financiera</p>
+            <div class="status-indicator"></div>
+        </div>
+        
+        <div class="chat-content">
+            <div class="quick-questions">
+                <h3>Preguntas Rápidas</h3>
+                <button class="question-btn" data-question="0">¿Qué son los postulados básicos?</button>
+                <button class="question-btn" data-question="1">Sustancia económica</button>
+                <button class="question-btn" data-question="2">Entidad económica</button>
+                <button class="question-btn" data-question="3">Negocio en marcha</button>
+                <button class="question-btn" data-question="4">Devengación contable</button>
+                <button class="question-btn" data-question="5">Asociación de costos y gastos con ingresos</button>
+                <button class="question-btn" data-question="6">Valuación</button>
+                <button class="question-btn" data-question="7">Dualidad económica</button>
+                <button class="question-btn" data-question="8">Consistencia</button>
+                <button class="question-btn" data-question="9">¿Qué se entiende por devengación contable?</button>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        ¡Hola! Soy tu asistente especializado en postulados básicos de información financiera. Puedes preguntarme sobre cualquiera de los 8 postulados o usar los botones de preguntas rápidas.
+                        <div class="message-time" id="currentTime"></div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Escribe tu pregunta sobre postulados financieros...">
+                    <button class="send-button" id="sendButton">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de conocimiento con las respuestas a las preguntas
+        const financialPostulates = {
+            "0": {
+                question: "¿Qué son los postulados básicos de la información financiera?",
+                answer: "Los postulados básicos de la información financiera son un conjunto de supuestos fundamentales que sirven como base para el proceso de elaboración de la información financiera. Estos postulados son comunes tanto en la normatividad internacional (IFRS) como en las normas de información financiera locales de diferentes países."
+            },
+            "1": {
+                question: "Sustancia económica",
+                answer: "El registro de las transacciones de una organización debe captar la esencia económica de ésta y estar de acuerdo con su realidad económica y no sólo con la forma jurídica."
+            },
+            "2": {
+                question: "Entidad económica",
+                answer: "Establece que las operaciones y la contabilidad de una empresa son independientes a las de sus accionistas, acreedores o deudores, y a las de cualquier otra organización."
+            },
+            "3": {
+                question: "Negocio en marcha",
+                answer: "Asume que la permanencia de la organización económica no tendrá límite o fin, con excepción de las entidades en liquidación."
+            },
+            "4": {
+                question: "Devengación contable",
+                answer: "Determina el momento preciso en que las transacciones de una entidad deben reconocerse contablemente."
+            },
+            "5": {
+                question: "Asociación de costos y gastos con ingresos",
+                answer: "Los costos y gastos de una entidad deben identificarse con los ingresos que generen en el mismo periodo."
+            },
+            "6": {
+                question: "Valuación",
+                answer: "En el registro contable de una transacción se debe captar el valor económico más objetivo. En un reconocimiento inicial, el valor económico más objetivo es el valor original de pago. En el reconocimiento posterior, dicho valor puede modificarse en caso de que cambien las características o la naturaleza del elemento a ser valuado."
+            },
+            "7": {
+                question: "Dualidad económica",
+                answer: "Todo recurso que posea una entidad tiene una fuente que lo ha generado."
+            },
+            "8": {
+                question: "Consistencia",
+                answer: "Ante la existencia de operaciones similares en una entidad, debe corresponder un tratamiento contable semejante, el cual debe permanecer a través del tiempo, en tanto no cambie la esencia económica de las operaciones."
+            },
+            "9": {
+                question: "¿Qué se entiende por devengación contable?",
+                answer: "Es un principio contable que establece que los ingresos y gastos deben registrarse en el momento que ocurren los eventos económicos que los originan, y no cuando se realiza la transacción en efectivo."
+            }
+        };
+
+        // Elementos del DOM
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendButton = document.getElementById('sendButton');
+        const typingIndicator = document.createElement('div');
+        typingIndicator.className = 'typing-indicator';
+        typingIndicator.innerHTML = `
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        `;
+        
+        // Función para obtener la hora actual
+        function getCurrentTime() {
+            const now = new Date();
+            return now.getHours().toString().padStart(2, '0') + ':' + 
+                   now.getMinutes().toString().padStart(2, '0');
+        }
+        
+        // Mostrar hora actual en el mensaje de bienvenida
+        document.getElementById('currentTime').textContent = getCurrentTime();
+        
+        // Función para agregar un mensaje al chat
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = getCurrentTime();
+            
+            messageDiv.textContent = message;
+            messageDiv.appendChild(timeDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Función para mostrar el indicador de escritura
+        function showTypingIndicator() {
+            chatMessages.appendChild(typingIndicator);
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Función para ocultar el indicador de escritura
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+        
+        // Función para procesar la pregunta del usuario
+        function processQuestion(questionId) {
+            const postulate = financialPostulates[questionId];
+            if (postulate) {
+                addMessage(postulate.question, true);
+                
+                showTypingIndicator();
+                
+                // Simular tiempo de respuesta del bot
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    addMessage(postulate.answer);
+                }, 1000);
+            }
+        }
+        
+        // Función para buscar una respuesta basada en texto
+        function findAnswer(text) {
+            text = text.toLowerCase();
+            
+            // Buscar coincidencias en preguntas
+            for (const key in financialPostulates) {
+                if (financialPostulates[key].question.toLowerCase().includes(text)) {
+                    return key;
+                }
+            }
+            
+            // Buscar por palabras clave
+            const keywords = {
+                "sustancia": "1",
+                "entidad": "2",
+                "negocio": "3",
+                "devengación": "4",
+                "devengacion": "4",
+                "asociación": "5",
+                "asociacion": "5",
+                "costos": "5",
+                "gastos": "5",
+                "valuación": "6",
+                "valuacion": "6",
+                "dualidad": "7",
+                "consistencia": "8",
+                "postulados": "0",
+                "básicos": "0",
+                "basicos": "0"
+            };
+            
+            for (const keyword in keywords) {
+                if (text.includes(keyword)) {
+                    return keywords[keyword];
+                }
+            }
+            
+            return null;
+        }
+        
+        // Evento para enviar mensaje con el botón
+        sendButton.addEventListener('click', () => {
+            const question = chatInput.value.trim();
+            if (question) {
+                addMessage(question, true);
+                chatInput.value = '';
+                
+                showTypingIndicator();
+                
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    
+                    const answerKey = findAnswer(question);
+                    if (answerKey) {
+                        addMessage(financialPostulates[answerKey].answer);
+                    } else {
+                        addMessage("No estoy seguro de entender tu pregunta. Por favor, selecciona una de las preguntas rápidas o formula tu pregunta de manera más específica.");
+                    }
+                }, 1500);
+            }
+        });
+        
+        // Evento para enviar mensaje con Enter
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendButton.click();
+            }
+        });
+        
+        // Evento para los botones de preguntas rápidas
+        document.querySelectorAll('.question-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const questionId = button.getAttribute('data-question');
+                processQuestion(questionId);
+            });
+        });
+    </script>
+</body>
+</html>
